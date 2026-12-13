@@ -2,6 +2,7 @@
 #include <cerrno>
 #include <cstdlib>
 #include <iostream>
+#include <sstream>
 #include <string>
 #include <sys/socket.h>
 #include <unistd.h>    
@@ -12,7 +13,6 @@ namespace  {
    } 
 
    void exitWithError(const std::string &errorMsg){
-       std::cout<<"server error :"<<strerror(errno)<<'\n';
        log(errorMsg);
        exit(1);
    }
@@ -46,5 +46,15 @@ namespace http {
      
        close(m_socket);
        close(m_new_socket);
+    }
+
+    std::string TcpServer::buildResponse(){
+
+        std::string htmlFile = "<!DOCTYPE html><html lang=\"en\"><body><h1> HOME </h1><p> Hello from your Server :) </p></body></html>";
+
+        std::ostringstream ss;
+        ss << "HTTP/1.1 200 OK\n content - type : text/html \n Content-Lenght" + htmlFile <<"\n\n";
+        return ss.str();
+
     }
 }
