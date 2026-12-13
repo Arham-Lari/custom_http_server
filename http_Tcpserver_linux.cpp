@@ -1,16 +1,20 @@
 #include "./http_Tcpserver_linux.h"
-#include <cerrno>
+#include <arpa/inet.h>
 #include <cstdlib>
 #include <iostream>
+#include <netinet/in.h>
 #include <sstream>
 #include <string>
 #include <sys/socket.h>
 #include <unistd.h>    
 
 namespace  {
-   void log(const std::string &msg){
-     std::cout<<msg<<std::endl;
-   } 
+
+    const int BUFFER_SIZE = 30720;
+
+    void log(const std::string &msg){
+        std::cout<<msg<<std::endl;
+    } 
 
    void exitWithError(const std::string &errorMsg){
        log(errorMsg);
@@ -56,5 +60,39 @@ namespace http {
         ss << "HTTP/1.1 200 OK\n content - type : text/html \n Content-Lenght" + htmlFile <<"\n\n";
         return ss.str();
 
+    }
+
+    void TcpServer::acceptConnection(int &new_socket){
+        
+        new_socket = accept(m_socket, (sockaddr *)&m_socketAddress,&m_socketAddress_len );
+        if(new_socket < 0){
+
+            std::ostringstream ss;
+            ss<< "Server failed to accept incoming connection from Address"<< inet_ntoa(m_socketAddress.sin_addr) << "; Port :"<<ntohs(m_socketAddress.sin_port);
+            exitWithError(ss.str());
+
+        }
+    }
+
+    void TcpServer::startListen(){
+        if(listen(m_socket, 20) < 0){
+            exitWithError("Socket listen failed");
+        }
+
+        std::ostringstream ss ;
+        ss << "\n** listen on Address "<< inet_ntoa(m_socketAddress.sin_addr)<<"Port" << ntohs(m_socketAddress.sin_port);
+
+        log(ss.str());
+
+        int byteRecieved;
+
+        while(true){
+          
+            log("========== waiting for the new connection ===============");
+            acceptConnection(m_socket);
+
+            char buffer[BUFFER_SIZE] = {0};
+            byteRecieved = read(m_new_socket,buffer,BUFFER_SIZE);
+        }
     }
 }

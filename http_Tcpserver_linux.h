@@ -29,5 +29,8 @@ namespace http
             void closeServer();
             std::string buildResponse();
 
+            void startListen();
+            void acceptConnection(int& new_socket);
+
     };
 }
