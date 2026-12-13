@@ -1,5 +1,6 @@
 #pragma once
 #include <cerrno>
+#include <cstring>
 #include <string>
 #include <sys/socket.h>
 #include <netinet/in.h>
