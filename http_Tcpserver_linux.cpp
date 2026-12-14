@@ -29,6 +29,7 @@ namespace http {
         m_new_socket(-1),m_incomingMessage(),m_socketAddress(),
         m_socketAddress_len(sizeof(m_socketAddress)),m_serverMessage(buildResponse())
     {
+        //configuring the socket
         m_socketAddress.sin_family = AF_INET;
         m_socketAddress.sin_port = htons(m_port);
         m_socketAddress.sin_addr.s_addr = inet_addr(m_ip_address.c_str());
@@ -37,8 +38,10 @@ namespace http {
             
             std::ostringstream ss;
             ss << "failed to start the server with the Port : "<<ntohs(m_port);
-            log(ss.str());
+            exitWithError(ss.str());
         }
+
+        startListen();
     }
 
     TcpServer::~TcpServer(){
@@ -65,22 +68,38 @@ namespace http {
      
        close(m_socket);
        close(m_new_socket);
+       m_socket = -1;
+       m_new_socket = -1;
     }
 
     std::string TcpServer::buildResponse(){
 
-        std::string htmlFile = "<!DOCTYPE html><html lang=\"en\"><body><h1> HOME </h1><p> Hello from your Server :) </p></body></html>";
 
-        std::ostringstream ss;
-        ss << "HTTP/1.1 200 OK\n content - type : text/html \n Content-Lenght" + htmlFile <<"\n\n";
-        return ss.str();
+            std::string htmlFile =
+                "<!DOCTYPE html>"
+                "<html lang=\"en\">"
+                "<body>"
+                "<h1>HOME</h1>"
+                "<p>Hello from your Server :)</p>"
+                "</body>"
+                "</html>";
 
+            std::ostringstream ss;
+
+            ss << "HTTP/1.1 200 OK\r\n";
+            ss << "Content-Type: text/html\r\n";
+            ss << "Content-Length: " << htmlFile.size() << "\r\n";
+            ss << "Connection: close\r\n";
+            ss << "\r\n";
+            ss << htmlFile;
+
+            return ss.str();
     }
 
-    void TcpServer::acceptConnection(int &m_new_socket){
-        
-        m_new_socket = accept(m_socket, (sockaddr *)&m_socketAddress,&m_socketAddress_len );
-        if(m_new_socket < 0){
+    void TcpServer::acceptConnection(int &new_socket){
+
+        new_socket = accept(m_socket, (sockaddr *)&m_socketAddress,&m_socketAddress_len );
+        if(new_socket < 0){
 
             std::ostringstream ss;
             ss<< "Server failed to accept incoming connection from Address"<< inet_ntoa(m_socketAddress.sin_addr) << "; Port :"<<ntohs(m_socketAddress.sin_port);
