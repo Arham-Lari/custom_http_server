@@ -52,6 +52,12 @@ namespace http {
             exitWithError("cannot able to create the socket");
             return 1;
         }
+
+        //assign address to the socket
+        if(bind(m_socket, (sockaddr*)&m_socketAddress,m_socketAddress_len) < 0){
+            exitWithError("Cannot connect to socket address");
+            return 1;
+        }
         return 0;
     }    
 
@@ -84,6 +90,7 @@ namespace http {
     }
 
     void TcpServer::startListen(){
+        //listen helps us to listen for the request and 20 means the lenght of the queue
         if(listen(m_socket, 20) < 0){
             exitWithError("Socket listen failed");
         }
@@ -101,7 +108,17 @@ namespace http {
             acceptConnection(m_socket);
 
             char buffer[BUFFER_SIZE] = {0};
-            byteRecieved = read(m_new_socket,buffer,BUFFER_SIZE);
+            byteRecieved = read(m_new_socket,buffer,BUFFER_SIZE);//reading the byte reccevie
+           
+            if(byteRecieved < 0){
+                exitWithError("Failed to read the byte");
+            }
+
+            std::ostringstream ss;
+            ss<<"=============Recevied Bytes====================";
+            log(ss.str());
+
+            close(m_socket);
         }
     }
 }
