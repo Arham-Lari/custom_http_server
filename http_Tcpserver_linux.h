@@ -28,6 +28,7 @@ namespace http
             int startServer();
             void closeServer();
             std::string buildResponse();
+            void sendResponse();
 
             void startListen();
             void acceptConnection(int& new_socket);

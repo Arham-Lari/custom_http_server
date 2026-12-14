@@ -121,4 +121,18 @@ namespace http {
             close(m_socket);
         }
     }
+
+    void TcpServer::sendResponse(){
+        long byteSent;
+        
+        byteSent = write(m_new_socket, m_serverMessage.c_str(), m_serverMessage.size());
+
+        if(byteSent == m_serverMessage.size())
+        {
+            log("server response sent to client\n\n");
+        }else{
+            log("Error sending response to client\n\n");
+        }
+    }
 }
+
