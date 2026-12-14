@@ -12,25 +12,39 @@ namespace http
     class TcpServer
     {
         public:
-            TcpServer(std::string id_address,int port);
+            TcpServer(std::string ip_address,int port);
             ~TcpServer();
 
         private:
+            // server inforamtion
             std::string m_ip_address;
-            int m_socket;//to store the socket
-            int m_port;//to store the port
-            int m_new_socket;//
-            long m_incomingMessage;
-            unsigned int m_socketAddress_len;//to store the address lenght
-            struct sockaddr_in m_socketAddress;//to store the different inforamtion about the socket port address 
-            std::string m_serverMessage;//to store the server measssage
+            int m_port;
 
+            //socket discription
+            int m_socket;
+            int m_new_socket;
+
+            //incoming messsage
+            long m_incomingMessage;
+
+            //server response
+            std::string m_serverMessage;            
+
+
+            //socket address store information using socket Api
+            socklen_t m_socketAddress_len;
+            sockaddr_in m_socketAddress;            
+
+            //server fuctions
             int startServer();
             void closeServer();
+            void startListen();
+
+            //http fuctions
             std::string buildResponse();
             void sendResponse();
 
-            void startListen();
+            //connection handing
             void acceptConnection(int& new_socket);
 
     };

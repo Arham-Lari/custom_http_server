@@ -77,10 +77,10 @@ namespace http {
 
     }
 
-    void TcpServer::acceptConnection(int &new_socket){
+    void TcpServer::acceptConnection(int &m_new_socket){
         
-        new_socket = accept(m_socket, (sockaddr *)&m_socketAddress,&m_socketAddress_len );
-        if(new_socket < 0){
+        m_new_socket = accept(m_socket, (sockaddr *)&m_socketAddress,&m_socketAddress_len );
+        if(m_new_socket < 0){
 
             std::ostringstream ss;
             ss<< "Server failed to accept incoming connection from Address"<< inet_ntoa(m_socketAddress.sin_addr) << "; Port :"<<ntohs(m_socketAddress.sin_port);
@@ -105,7 +105,7 @@ namespace http {
         while(true){
           
             log("========== waiting for the new connection ===============");
-            acceptConnection(m_socket);
+            acceptConnection(m_new_socket);
 
             char buffer[BUFFER_SIZE] = {0};
             byteRecieved = read(m_new_socket,buffer,BUFFER_SIZE);//reading the byte reccevie
@@ -118,7 +118,10 @@ namespace http {
             ss<<"=============Recevied Bytes====================";
             log(ss.str());
 
-            close(m_socket);
+            sendResponse();
+
+            close(m_new_socket);
+            m_new_socket = -1;
         }
     }
 
