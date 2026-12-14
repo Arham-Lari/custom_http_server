@@ -14,6 +14,8 @@ namespace http
         public:
             TcpServer(std::string ip_address,int port);
             ~TcpServer();
+            void startListen();
+
 
         private:
             // server inforamtion
@@ -30,7 +32,6 @@ namespace http
             //server response
             std::string m_serverMessage;            
 
-
             //socket address store information using socket Api
             socklen_t m_socketAddress_len;
             sockaddr_in m_socketAddress;            
@@ -38,7 +39,6 @@ namespace http
             //server fuctions
             int startServer();
             void closeServer();
-            void startListen();
 
             //http fuctions
             std::string buildResponse();

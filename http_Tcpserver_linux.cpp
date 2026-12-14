@@ -41,7 +41,6 @@ namespace http {
             exitWithError(ss.str());
         }
 
-        startListen();
     }
 
     TcpServer::~TcpServer(){
