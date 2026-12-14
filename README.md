@@ -23,8 +23,6 @@ A lightweight HTTP server built from scratch using C++ and Linux TCP sockets.
 
 Compile:
 
-```bash
-```
 
 ```bash
 g++  server_linux.cpp http_Tcpserver_linux.cpp -o server
